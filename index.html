@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABR Threshold Prediction Calculator - Multi-Model</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #f5f5f5;
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 40px;
+            border-bottom: 4px solid #34495e;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .header .version {
+            font-size: 0.9em;
+            opacity: 0.8;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .alert h3 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .alert ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .alert li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .alert li:before {
+            content: "▸";
+            position: absolute;
+            left: 5px;
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 5px solid #0066cc;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .info-box h3 {
+            color: #004d99;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #34495e;
+            font-weight: 600;
+        }
+
+        .model-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .model-option {
+            border: 2px solid #bdc3c7;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .model-option:hover {
+            border-color: #0066cc;
+            background: #f8f9fa;
+        }
+
+        .model-option.selected {
+            border-color: #0066cc;
+            background: #e8f4f8;
+            box-shadow: 0 2px 8px rgba(0,102,204,0.2);
+        }
+
+        .model-option h3 {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .model-option .model-stats {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+
+        .model-option .model-stats div {
+            margin: 3px 0;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            border: 1px solid #bdc3c7;
+            background: #fff;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .button-container {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s;
+            font-family: 'Times New Roman', Times, serif;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            background: #34495e;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-reset {
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #2c3e50;
+        }
+
+        .btn-reset:hover {
+            background: #ecf0f1;
+        }
+
+        .result-container {
+            margin-top: 35px;
+            padding: 30px;
+            background: #f8f9fa;
+            border: 2px solid #34495e;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-container h2 {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid #34495e;
+            padding-bottom: 15px;
+        }
+
+        .result-value {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .result-value .label {
+            font-size: 1.1em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .result-value .value {
+            font-size: 3em;
+            font-weight: 700;
+            color: #2c3e50;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-value .unit {
+            font-size: 1.3em;
+            color: #7f8c8d;
+            margin-left: 10px;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #bdc3c7;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .detail-item .detail-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .detail-value {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .footer {
+            background: #34495e;
+            color: white;
+            padding: 30px 40px;
+            font-size: 0.9em;
+        }
+
+        .footer h3 {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .model-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Auditory Brainstem Response Threshold Prediction Calculator</h1>
+            <div class="subtitle">Multi-Model Machine Learning Clinical Decision Support Tool</div>
+            <div class="version">Version 3.0 | Multiple ML Models Available | Training Data: n=428 | Test Data: n=184</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Important Notices -->
+            <div class="alert">
+                <h3>⚠ Important Clinical Notes</h3>
+                <ul>
+                    <li><strong>PTA Input Range:</strong> PTA thresholds exceeding 100 dB HL will be automatically capped at 100 dB HL for calculation purposes.</li>
+                    <li><strong>ABR Floor Effect:</strong> The minimum detectable ABR threshold is 30 dB nHL. For patients with PTA ≤25 dB HL (normal hearing), predictions may default to 30 dB nHL due to the ABR measurement floor.</li>
+                    <li><strong>Clinical Application:</strong> This tool is designed for screening and clinical decision support. It should not replace comprehensive audiological assessment or clinical judgment.</li>
+                    <li><strong>Validated Population:</strong> Model performance is optimized for patients with sensorineural hearing loss (SNHL) and PTA 4-frequency average >25 dB HL.</li>
+                </ul>
+            </div>
+
+            <!-- Model Selection -->
+            <div class="section">
+                <h2>Select Prediction Model</h2>
+                <div class="model-selector">
+                    <div class="model-option selected" data-model="linear">
+                        <h3>Linear Regression</h3>
+                        <p style="font-size: 0.9em; margin: 8px 0;">Standard OLS regression model</p>
+                        <div class="model-stats">
+                            <div><strong>Test MAE:</strong> 5.52 dB</div>
+                            <div><strong>Test R²:</strong> 0.843</div>
+                            <div><strong>Within ±10 dB:</strong> 85.3%</div>
+                        </div>
+                    </div>
+                    <div class="model-option" data-model="ridge">
+                        <h3>Ridge Regression</h3>
+                        <p style="font-size: 0.9em; margin: 8px 0;">L2 regularization (α=1.0)</p>
+                        <div class="model-stats">
+                            <div><strong>Test MAE:</strong> 5.53 dB</div>
+                            <div><strong>Test R²:</strong> 0.843</div>
+                            <div><strong>Within ±10 dB:</strong> 85.3%</div>
+                        </div>
+                    </div>
+                    <div class="model-option" data-model="lasso">
+                        <h3>Lasso Regression</h3>
+                        <p style="font-size: 0.9em; margin: 8px 0;">L1 regularization (α=0.1)</p>
+                        <div class="model-stats">
+                            <div><strong>Test MAE:</strong> 5.52 dB</div>
+                            <div><strong>Test R²:</strong> 0.844</div>
+                            <div><strong>Within ±10 dB:</strong> 85.9%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="section">
+                <h2>Pure Tone Audiometry Thresholds</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="pta250">250 Hz (dB HL)</label>
+                        <input type="number" id="pta250" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                    <div class="input-group">
+                        <label for="pta500">500 Hz (dB HL)</label>
+                        <input type="number" id="pta500" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                    <div class="input-group">
+                        <label for="pta1000">1000 Hz (dB HL)</label>
+                        <input type="number" id="pta1000" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                    <div class="input-group">
+                        <label for="pta2000">2000 Hz (dB HL) *</label>
+                        <input type="number" id="pta2000" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                    <div class="input-group">
+                        <label for="pta4000">4000 Hz (dB HL)</label>
+                        <input type="number" id="pta4000" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                    <div class="input-group">
+                        <label for="pta8000">8000 Hz (dB HL)</label>
+                        <input type="number" id="pta8000" min="0" max="120" step="5" placeholder="0-100">
+                    </div>
+                </div>
+                <p style="font-size: 0.85em; color: #7f8c8d; font-style: italic;">* 2000 Hz is the primary predictor (Pearson r=0.902)</p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-container">
+                <button class="btn btn-calculate" id="calculateBtn">Calculate ABR Threshold</button>
+                <button class="btn btn-reset" id="resetBtn">Reset All Fields</button>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-container" id="resultContainer">
+                <h2>Predicted ABR Threshold (<span id="selectedModelName">Linear Regression</span>)</h2>
+
+                <div class="result-value">
+                    <div class="label">Click ABR Threshold</div>
+                    <div>
+                        <span class="value" id="abrResult">--</span>
+                        <span class="unit">dB nHL</span>
+                    </div>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-item">
+                        <div class="detail-label">4-Frequency PTA Average</div>
+                        <div class="detail-value" id="ptaAvg">-- dB HL</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Typical Error Range (95% of test cases)</div>
+                        <div class="detail-value" id="errorRange">±14.1 dB</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Predicted Range</div>
+                        <div class="detail-value" id="predictedRange">-- dB nHL</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Clinical Interpretation</div>
+                        <div class="detail-value" id="interpretation">--</div>
+                    </div>
+                </div>
+
+                <div class="warning" id="warningBox" style="display: none;">
+                    <strong>⚠ Clinical Caution:</strong> <span id="warningText"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <h3>Clinical Model Information</h3>
+            <p><strong>Available Models:</strong> Linear Regression, Ridge Regression (L2), Lasso Regression (L1)</p>
+            <p><strong>Training Dataset:</strong> 428 ear measurements from patients with hearing loss</p>
+            <p><strong>Validation:</strong> 5-fold cross-validation + independent test set (n=184)</p>
+            <p><strong>Key Predictor:</strong> PTA 2000 Hz (Pearson r=0.902)</p>
+
+            <p style="margin-top: 20px; opacity: 0.8;">
+                <strong>Disclaimer:</strong> This calculator is provided for research and educational purposes.
+                Clinical decisions should be made by qualified healthcare professionals considering all available clinical information.
+            </p>
+        </div>
+    </div>
+
+    <script>
+                // Model coefficients (scaled space) — canonical v3 refit
+        // Cohort 1 (n_train=428, 9-feature schema, Normal-excluded)
+        const modelData = {
+            scaler: {
+                mean: {
+                    PTA_250: 44.08878504672897,
+                    PTA_500: 48.504672897196265,
+                    PTA_1000: 53.049065420560744,
+                    PTA_2000: 57.0677570093458,
+                    PTA_4000: 68.90186915887851,
+                    PTA_8000: 76.58878504672897,
+                    Age: 63.50934579439252,
+                    Sex_Binary: 0.32242990654205606,
+                    HL_Type_SNHL: 0.969626168224299,
+                    HL_Type_MHL: 0.028037383177570093,
+                    HL_Type_CHL: 0.002336448598130841
+                },
+                scale: {
+                    PTA_250: 26.62014846185808,
+                    PTA_500: 28.436393632753944,
+                    PTA_1000: 27.279103023072143,
+                    PTA_2000: 25.329373949796295,
+                    PTA_4000: 23.51097767581349,
+                    PTA_8000: 19.052903853556302,
+                    Age: 14.183457737935088,
+                    Sex_Binary: 0.4674065274569205,
+                    HL_Type_SNHL: 0.17161370026592385,
+                    HL_Type_MHL: 0.16507964236126815,
+                    HL_Type_CHL: 0.048280323177036975
+                }
+            },
+            linear: {
+                intercept: 64.85981308411215,
+                coef: {
+                    PTA_250: -0.9230061926168357,
+                    PTA_500: 4.2561373797085675,
+                    PTA_1000: 2.1529168808696175,
+                    PTA_2000: 9.44412854061349,
+                    PTA_4000: 6.978575922602645,
+                    PTA_8000: 0.7476756085087517,
+                    Age: 0.21809700622254946,
+                    Sex_Binary: -1.3286152190321048,
+                    HL_Type_SNHL: -0.49398787941248173,
+                    HL_Type_MHL: 0.3476404209647974,
+                    HL_Type_CHL: 0.5672441629870869
+                }
+            },
+            ridge: {
+                intercept: 64.85981308411215,
+                coef: {
+                    PTA_250: -0.8209817345968369,
+                    PTA_500: 4.089196987829237,
+                    PTA_1000: 2.2763197838135607,
+                    PTA_2000: 9.372578731882495,
+                    PTA_4000: 6.95962038923004,
+                    PTA_8000: 0.7766830839999068,
+                    Age: 0.21802556540473975,
+                    Sex_Binary: -1.3311913922286867,
+                    HL_Type_SNHL: -0.49270962551137293,
+                    HL_Type_MHL: 0.34642492084573057,
+                    HL_Type_CHL: 0.5668566022643103
+                }
+            },
+            lasso: {
+                intercept: 64.85981308411215,
+                coef: {
+                    PTA_250: -0.0,
+                    PTA_500: 3.1442724149140857,
+                    PTA_1000: 2.284038749205599,
+                    PTA_2000: 9.469999241267862,
+                    PTA_4000: 6.925283959925817,
+                    PTA_8000: 0.7542802927839765,
+                    Age: 0.14039725981459747,
+                    Sex_Binary: -1.232948968769925,
+                    HL_Type_SNHL: -0.7561515722387948,
+                    HL_Type_MHL: 0.0,
+                    HL_Type_CHL: 0.3774930683594078
+                }
+            }
+        };
+
+        let selectedModel = 'linear';
+
+        // Model selection
+        document.querySelectorAll('.model-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.model-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedModel = this.dataset.model;
+
+                // Update model name in result if shown
+                const modelNames = {
+                    'linear': 'Linear Regression',
+                    'ridge': 'Ridge Regression',
+                    'lasso': 'Lasso Regression'
+                };
+                document.getElementById('selectedModelName').textContent = modelNames[selectedModel];
+            });
+        });
+
+        function standardizeFeature(value, featureName) {
+            return (value - modelData.scaler.mean[featureName]) / modelData.scaler.scale[featureName];
+        }
+
+        function calculateABR() {
+            // Get input values
+            let pta250 = parseFloat(document.getElementById('pta250').value) || 0;
+            let pta500 = parseFloat(document.getElementById('pta500').value) || 0;
+            let pta1000 = parseFloat(document.getElementById('pta1000').value) || 0;
+            let pta2000 = parseFloat(document.getElementById('pta2000').value) || 0;
+            let pta4000 = parseFloat(document.getElementById('pta4000').value) || 0;
+            let pta8000 = parseFloat(document.getElementById('pta8000').value) || 0;
+
+            // Validate inputs
+            if (pta250 === 0 && pta500 === 0 && pta1000 === 0 &&
+                pta2000 === 0 && pta4000 === 0 && pta8000 === 0) {
+                alert('Please enter at least one PTA threshold value.');
+                return;
+            }
+
+            // Cap values at 100 dB HL
+            pta250 = Math.min(pta250, 100);
+            pta500 = Math.min(pta500, 100);
+            pta1000 = Math.min(pta1000, 100);
+            pta2000 = Math.min(pta2000, 100);
+            pta4000 = Math.min(pta4000, 100);
+            pta8000 = Math.min(pta8000, 100);
+
+            // Calculate 4-frequency PTA average
+            const ptaAverage = (pta500 + pta1000 + pta2000 + pta4000) / 4;
+
+            // Standardize features (9-feature schema; SNHL as default hearing loss type)
+            const features = {
+                PTA_250: standardizeFeature(pta250, 'PTA_250'),
+                PTA_500: standardizeFeature(pta500, 'PTA_500'),
+                PTA_1000: standardizeFeature(pta1000, 'PTA_1000'),
+                PTA_2000: standardizeFeature(pta2000, 'PTA_2000'),
+                PTA_4000: standardizeFeature(pta4000, 'PTA_4000'),
+                PTA_8000: standardizeFeature(pta8000, 'PTA_8000'),
+                Age: standardizeFeature(63.4, 'Age'),  // Training-set mean age
+                Sex_Binary: standardizeFeature(0, 'Sex_Binary'),  // Default: male
+                HL_Type_SNHL: standardizeFeature(1, 'HL_Type_SNHL'),  // Default to SNHL
+                HL_Type_MHL: standardizeFeature(0, 'HL_Type_MHL'),
+                HL_Type_CHL: standardizeFeature(0, 'HL_Type_CHL')
+            };
+
+            // Get selected model
+            const model = modelData[selectedModel];
+
+            // Calculate prediction
+            let predictedABR = model.intercept;
+            for (let feature in model.coef) {
+                predictedABR += model.coef[feature] * features[feature];
+            }
+
+            // Round to nearest 10 dB (ABR step size)
+            let roundedABR = Math.round(predictedABR / 10) * 10;
+
+            // Apply ABR constraints (30-100 dB)
+            let finalABR = Math.max(30, Math.min(100, roundedABR));
+
+            // Calculate prediction range (95% of test cases: ±14.05 dB)
+            const lowerBound = Math.max(30, finalABR - 14.05);
+            const upperBound = Math.min(100, finalABR + 14.05);
+
+            // Clinical interpretation based on 4-frequency PTA average (WHO criteria)
+            let interpretation = '';
+            if (ptaAverage <= 25) {
+                interpretation = 'Normal hearing';
+            } else if (ptaAverage <= 40) {
+                interpretation = 'Mild hearing loss';
+            } else if (ptaAverage <= 60) {
+                interpretation = 'Moderate hearing loss';
+            } else if (ptaAverage <= 80) {
+                interpretation = 'Severe hearing loss';
+            } else {
+                interpretation = 'Profound hearing loss';
+            }
+
+            // Display results
+            document.getElementById('abrResult').textContent = finalABR;
+            document.getElementById('ptaAvg').textContent = ptaAverage.toFixed(1) + ' dB HL';
+            document.getElementById('predictedRange').textContent =
+                lowerBound.toFixed(1) + ' - ' + upperBound.toFixed(1) + ' dB nHL';
+            document.getElementById('interpretation').textContent = interpretation;
+
+            // Show warnings if applicable
+            const warningBox = document.getElementById('warningBox');
+            const warningText = document.getElementById('warningText');
+            let warnings = [];
+
+            if (ptaAverage <= 25) {
+                warnings.push('PTA 4-frequency average ≤25 dB HL. Prediction may be affected by ABR floor effect (30 dB minimum).');
+            }
+
+            if (finalABR === 30 && predictedABR < 30) {
+                warnings.push('Predicted value capped at ABR minimum threshold (30 dB nHL).');
+            }
+
+            if (finalABR === 100 && predictedABR > 100) {
+                warnings.push('Predicted value capped at ABR maximum threshold (100 dB nHL).');
+            }
+
+            if (Math.abs(roundedABR - predictedABR) > 5) {
+                warnings.push('Predicted value rounded to nearest 10 dB ABR step (' +
+                            predictedABR.toFixed(1) + ' → ' + roundedABR + ' dB).');
+            }
+
+            if (warnings.length > 0) {
+                warningText.textContent = warnings.join(' ');
+                warningBox.style.display = 'block';
+            } else {
+                warningBox.style.display = 'none';
+            }
+
+            // Show result container
+            document.getElementById('resultContainer').classList.add('show');
+
+            // Scroll to results
+            document.getElementById('resultContainer').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function resetForm() {
+            // Clear all inputs
+            document.getElementById('pta250').value = '';
+            document.getElementById('pta500').value = '';
+            document.getElementById('pta1000').value = '';
+            document.getElementById('pta2000').value = '';
+            document.getElementById('pta4000').value = '';
+            document.getElementById('pta8000').value = '';
+
+            // Hide result container
+            document.getElementById('resultContainer').classList.remove('show');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event listeners
+        document.getElementById('calculateBtn').addEventListener('click', calculateABR);
+        document.getElementById('resetBtn').addEventListener('click', resetForm);
+
+        // Allow Enter key to calculate
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+                calculateABR();
+            }
+        });
+    </script>
+</body>
+</html>
