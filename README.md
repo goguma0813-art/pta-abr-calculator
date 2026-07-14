@@ -2,7 +2,7 @@
 
 A web-based clinical decision-support tool that estimates the expected **click-evoked auditory brainstem response (ABR)** threshold from **pure-tone audiometry (PTA)** thresholds, using machine-learning regression models.
 
-**Live tool:** https://USERNAME.github.io/pta-abr-calculator/ *(URL finalized after deployment)*
+**Live tool:** https://goguma0813-art.github.io/pta-abr-calculator/
 
 ## What it does
 
